@@ -1,0 +1,365 @@
+TEXNIK TOPSHIRIQ
+Gaming Club Telegram Bot
+Versiya 1.0
+2024-yil
+
+  | Loyiha nomi: | Gaming Club Telegram Bot                               |
+  |--------------|--------------------------------------------------------|
+  | Maqsad:      | Turnir va event jarayonlarini to'liq avtomatlashtirish |
+  | Platform:    | Telegram Bot + Kanal integratsiya                      |
+  | Stack:       | FastAPI + aiogram 3.x + PostgreSQL + Redis             |
+  | Holat:       | Loyihalash bosqichi                                    |
+
+
+======================================================================
+1. UMUMIY MA'LUMOT
+======================================================================
+
+  1.1 Loyiha maqsadi
+  ------------------
+Gaming club administratori turnir va eventlarni to'liq qo'lda boshqaradi — bu vaqt talab qiladi va xatolarga yo'l qo'yadi. Ushbu bot orqali barcha jarayon avtomatlashtiriladi: event yaratishdan tortib, yakuniy o'rinlarni e'lon qilishgacha.
+
+  1.2 Hal qilinadigan muammolar
+  -----------------------------
+  • Event yaratish va tarqatish qo'lda amalga oshiriladi
+  • Turnir bracket tuzish xato va qiyin
+  • O'yinchilar o'rtasidagi juftliklar noto'g'ri bo'lishi mumkin
+  • Natijalar kech kiritiladi yoki yo'qoladi
+  • Statistika va reyting hisoblanmaydi
+  • Soxta natijalar (cheat) oldini olish mexanizmi yo'q
+
+  1.3 Asosiy foydalanuvchilar
+  ---------------------------
+
+  | Rol            | Vazifalari                                           | Bot bilan ishlashi              |
+  |----------------|------------------------------------------------------|---------------------------------|
+  | Oddiy o'yinchi | Eventga ro'yxatdan o'tish, match natijasini yuborish | Inline tugmalar, profil sozlash |
+  | Moderator      | Natijalarni tekshirish, munozaralarni hal qilish     | Maxsus moderator menyu          |
+  | Admin          | Barcha boshqaruv, event yaratish, ban/unban          | To'liq admin panel              |
+
+
+======================================================================
+2. FUNKSIONAL TALABLAR
+======================================================================
+
+  2.1 Majburiy obuna tizimi
+  -------------------------
+
+  | Barcha foydalanuvchilar bot bilan ishlashdan avval belgilangan kanallarga obuna bo'lishi SHART. Obuna bo'lmasa bot javob bermaydi. |
+  |------------------------------------------------------------------------------------------------------------------------------------|
+
+  • Admin paneldan kanallar ro'yxatini qo'shish/o'chirish
+  • Har so'rovda obuna tekshiruvi (middleware)
+  • Obuna bo'lmagan foydalanuvchiga kanallar ro'yxati va tekshirish tugmasi
+  • Kanallar o'zgarsa — dinamik yangilanadi
+  • Bir nechta kanal (asosiy + hamkor) qo'llab-quvvatlash
+
+  2.2 Foydalanuvchi profili
+  -------------------------
+  • /start — ro'yxatdan o'tish (ism, username avtomatik olish)
+  • Har bir o'yin uchun alohida ID/nikname kiritish (PUBG ID, MLBB ID, eFootball ID va boshqalar)
+  • Profil ko'rish: statistika, reyting, o'yin tarixi
+  • Avatar (Telegram fotosidan avtomatik)
+  • ELO ball, umumiy o'rinlar, g'alaba foizi
+
+  2.3 Event boshqaruvi (Admin)
+  ----------------------------
+
+  >> Event yaratish
+  • O'yin turi tanlash (PUBG Mobile, MLBB, eFootball, boshqa)
+  • Turnir formati tanlash: Single/Double Elimination, Round Robin, Swiss, Group Stage
+  • Ishtirokchilar soni (8, 16, 32, 64 yoki maxsus)
+  • Boshlanish sanasi va vaqti
+  • Sovrin (text ko'rinishida yoki miqdor)
+  • Ro'yxat muddati (to'lganida avtomatik yopiladi)
+  • Maxsus qoidalar (izoh)
+  • Kanalga chiroyli karta ko'rinishida e'lon yuborish
+
+  >> Event karta (kanalga yuboriladigan xabar)
+
+  | Kanalga yuborilgan xabarda: o'yin nomi, format, sana/vaqt, sovrin, ishtirokchi soni, va 'Ro'yxatdan o'tish' inline tugmasi bo'ladi. Bracket rasm ko'rinishida generatsiya qilinadi (Pillow kutubxona). |
+  |--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+
+
+  2.4 Turnir tizimi (Bracket Engine)
+  ----------------------------------
+
+  >> Ro'yxatdan o'tish bosqichi
+  • Foydalanuvchi 'Ro'yxatdan o'tish' tugmasini bosadi
+  • Bot profil to'liqligini tekshiradi (o'yin ID kiritilganmi?)
+  • Slot band bo'ladi, ishtirokchilar ro'yxati yangilanadi
+  • Ro'yxat to'lsa — avtomatik yopiladi va admin xabardor qilinadi
+  • Kutish ro'yxati (Waitlist) qo'llab-quvvatlash
+
+  >> Bracket bosqichi
+  • Admin 'Turnirni boshlash' tugmasini bosadi
+  • Ishtirokchilar tasodifiy (random seed) aralashtiriladi
+  • Bracket avtomatik tuziladi va rasmda ko'rsatiladi
+  • Har bir juftlikka alohida xabar yuboriladi (raqibingiz: @username, ID: XXXX)
+  • Guruh bosqichi bo'lsa — guruhlar va jadvali ko'rsatiladi
+
+  >> Match va natija jarayoni
+  • Ikki o'yinchi match o'ynaydi
+  • Yutgan o'yinchi 'Natija kiritish' tugmasini bosadi va natijani (skor) yozadi
+  • Yutqizgan o'yinchi ham tasdiqlaydi YOKI e'tiroz bildiradi
+  • Ikki tomon tasdiqlasa — natija avtomatik qabul qilinadi
+  • E'tiroz bo'lsa — admin ko'rib chiqadi (screenshot so'raladi)
+  • Natija kiritilgach — keyingi raund avtomatik tuziladi
+
+  >> Screenshot va anti-cheat tizimi
+
+  | MUHIM  Natija kiritish vaqtida IKKI TOMONDAN HAM screenshot yuklash talab qilinadi. Screenshotlar mos bo'lmasa yoki biri rad etsa — moderator/admin hal qiladi. |
+  |-----------------------------------------------------------------------------------------------------------------------------------------------------------------|
+
+
+  2.5 Raundlar va yakunlash
+  -------------------------
+  • Har raund tugagach — keyingi raund avtomatik shakllanadi
+  • Admin 'Keyingi raund' tugmasini bosadi (tasdiqlash uchun)
+  • Final raundda g'olib aniqlanadi
+  • Yakuniy natijalat: 1-o'rin, 2-o'rin, 3-o'rin (bronza match qo'llab-quvvatlash)
+  • Kanalga sovrin egalari e'lon qilinadi
+  • Har bir o'yinchi ELO balli yangilanadi
+
+  2.6 Reyting va statistika tizimi
+  --------------------------------
+
+  | Ko'rsatkich   | Hisoblash usuli                      | Qayta yangilanish |
+  |---------------|--------------------------------------|-------------------|
+  | ELO ball      | Klassik ELO: K=32, boshlang'ich 1000 | Har match keyin   |
+  | G'alabalar    | Jami yutishlar soni                  | Real vaqt         |
+  | Yutqizish     | Jami yutqizishlar soni               | Real vaqt         |
+  | Win Rate %    | G'alabalar / Jami matchlar * 100     | Real vaqt         |
+  | Turnir o'rini | Har turnirda olgan o'rin             | Turnir yakunida   |
+  | Liga darajasi | ELO asosida: Bronze/Silver/Gold/Pro  | Haftalik          |
+
+  • Leaderboard: haftalik, oylik, umumiy
+  • O'yinchi o'z statistikasini ko'rishi mumkin
+  • Top-10 admin kanalga avtomatik e'lon qilinadi (haftalik)
+
+======================================================================
+3. ADMIN PANEL
+======================================================================
+Admin panel to'liq inline klaviatura orqali Telegram ichida ishlaydi. Barcha boshqaruv tugmalar orqali amalga oshiriladi — birorta ham qo'lda yozish talab qilinmaydi (faqat matn kiritish kerak bo'lgan joylar bundan mustasno).
+
+  3.1 Admin panel bo'limlari
+  --------------------------
+
+  | Bo'lim            | Imkoniyatlar                                                                 |
+  |-------------------|------------------------------------------------------------------------------|
+  | Event boshqaruvi  | Yaratish, tahrirlash, o'chirish, to'xtatish, bracket ko'rish                 |
+  | Foydalanuvchilar  | Ro'yxat, profil ko'rish, ban/unban, ogohlantirish (strike)                   |
+  | Match boshqaruvi  | Natijalarni tasdiqlash/rad etish, screenshot ko'rish, disputlarni hal qilish |
+  | Kanal sozlamalari | Obuna kanallari qo'shish/o'chirish, test qilish                              |
+  | Reyting tizimi    | Leaderboard ko'rish, ELO qo'lda sozlash (vositachi holatlar uchun)           |
+  | Statistika        | Umumiy hisobot, aktiv foydalanuvchilar, event tarixu                         |
+  | E'lon yuborish    | Barcha foydalanuvchilarga broadcast xabar, tanlangan segmentga yuborish      |
+  | Bot sozlamalari   | Eslatma vaqtlari, screenshot talabi on/off, ligalar chegarasi                |
+
+
+  3.2 Dispute (e'tiroz) boshqaruvi
+  --------------------------------
+O'yinchi natijaga e'tiroz bildirsa, admin quyidagilarni ko'radi:
+  • Ikki tomondan kelgan screenshot
+  • Har ikki o'yinchi yozgan natijalar
+  • O'yinchi tarixi (oldingi xatti-harakatlar)
+Admin qaror qabul qiladi: Tasdiqlash / Rad etish / Rematch buyurish
+
+  3.3 Ban tizimi
+  --------------
+  • Ogohlantirish berish (strike) — sabab bilan
+  • 3 ta strike = avtomatik 7 kunlik ban
+  • Qo'lda vaqtinchalik ban (1 kun, 7 kun, 30 kun, doimiy)
+  • Banlangan foydalanuvchi botga kira olmaydi
+  • Ban sababi va muddati log da saqlanadi
+
+======================================================================
+4. TURNIR FORMATLARI
+======================================================================
+
+  | Format                | Ishtirokchilar | Tuzilma                               | Mos keladigan o'yin         |
+  |-----------------------|----------------|---------------------------------------|-----------------------------|
+  | Single Elimination    | 8–64           | Yutqizgan chiqadi, bir jadval         | PUBG, eFootball, har qanday |
+  | Double Elimination    | 8–32           | Ikkita bracket: Winners/Losers        | eFootball, 1v1 o'yinlar     |
+  | Round Robin           | 4–12           | Hamma hammaga o'ynaydi                | MLBB, kichik guruhlar       |
+  | Group Stage + Playoff | 12–64          | Guruhlar -> top 2 -> playoff          | Katta PUBG/MLBB turnirlar   |
+  | Swiss System          | 8–32           | Qat'iy raundlar, moslashuvchi juftlik | Ko'p ishtirokchilik         |
+
+
+  | Har bir turnir yaratishda admin formatni tanlaydi. Bot tanlangan formatga mos bracket tuzadi va raundlarni avtomatik boshqaradi. |
+  |----------------------------------------------------------------------------------------------------------------------------------|
+
+
+======================================================================
+5. AVTOMATIK ESLATMA TIZIMI
+======================================================================
+
+  5.1 Eslatmalar jadvali
+  ----------------------
+
+  | Holat              | Qachon yuboriladi                      | Kimga                                      |
+  |--------------------|----------------------------------------|--------------------------------------------|
+  | Turnir boshlanishi | 24 soat oldin                          | Barcha ro'yxatdan o'tganlar                |
+  | Turnir boshlanishi | 1 soat oldin                           | Barcha ro'yxatdan o'tganlar                |
+  | Match vaqti        | 30 daqiqa oldin                        | Ikki o'yinchi                              |
+  | Match vaqti        | 5 daqiqa oldin                         | Ikki o'yinchi                              |
+  | Natija kiritish    | Match vaqti o'tganidan 15 daqiqa keyin | Natija kiritmagan o'yinchi                 |
+  | Ro'yxat yopilishi  | 2 soat qolganida                       | Ro'yxatdan o'tmagan aktiv foydalanuvchilar |
+  | Haftalik top-10    | Dushanba 09:00 (Toshkent)              | Kanal                                      |
+
+
+  5.2 Broadcast tizimi
+  --------------------
+  • Admin barcha foydalanuvchilarga xabar yuborishi mumkin
+  • Segmentatsiya: faqat aktiv o'yinchilar, faqat biror o'yin ijrochilari
+  • Media qo'llab-quvvatlash (rasm, video, fayl)
+  • Tezlik limiti (Telegram flood control ni hisobga olish)
+
+======================================================================
+6. TEXNIK STEK VA ARXITEKTURA
+======================================================================
+
+  6.1 Asosiy texnologiyalar
+  -------------------------
+
+  | Komponent          | Texnologiya             | Vazifasi                                              |
+  |--------------------|-------------------------|-------------------------------------------------------|
+  | Bot framework      | aiogram 3.x (Python)    | Telegram bilan ishlash, handlerlar, FSM               |
+  | Backend API        | FastAPI (Python)        | REST API, biznes logika                               |
+  | Ma'lumotlar bazasi | PostgreSQL 15+          | Asosiy saqlash (foydalanuvchilar, eventlar, matchlar) |
+  | Kesh / Sessiya     | Redis 7+                | Tez kesh, FSM holat, obuna tekshiruvi cache           |
+  | ORM                | SQLAlchemy 2.0 async    | Asinxron DB so'rovlar                                 |
+  | Migratsiya         | Alembic                 | DB sxema o'zgarishlarini boshqarish                   |
+  | Scheduler          | APScheduler 3.x         | Eslatmalar, cron vazifalar                            |
+  | Rasm generatsiya   | Pillow (PIL)            | Bracket va statistika rasmlari                        |
+  | Deploy             | Docker + Docker Compose | Izolyatsiya, oson deploy                              |
+  | Proxy              | Nginx                   | Webhook qabul qilish, SSL                             |
+  | Monitoring         | Grafana + Prometheus    | Bot ishlashi monitoringi                              |
+  | CI/CD              | GitHub Actions          | Avtomatik deploy                                      |
+
+
+  6.2 Loyiha tuzilmasi
+  --------------------
+
+  | gaming_club_bot/
+├── bot/
+│   ├── handlers/        # user.py, tournament.py, admin.py, subscription.py
+│   ├── keyboards/       # Inline va Reply klaviaturalar
+│   ├── middlewares/     # Auth, obuna tekshirish, rate-limit
+│   ├── states/          # FSM holatlari (aiogram States)
+│   └── utils/
+│       ├── bracket.py   # Bracket logika va random draw
+│       ├── elo.py        # ELO ball hisoblash
+│       ├── scheduler.py  # APScheduler vazifalari
+│       └── image_gen.py  # Bracket va statistika rasmlari
+├── api/
+│   ├── routers/         # FastAPI route'lar
+│   ├── models/          # SQLAlchemy modellari
+│   └── schemas/         # Pydantic sxemalar
+├── docker-compose.yml
+└── alembic/             # DB migratsiyalar |
+  |----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+
+
+  6.3 Ma'lumotlar bazasi sxemasi
+  ------------------------------
+
+  >> Asosiy jadvallar
+
+  | Jadval             | Asosiy maydonlar                                                                             |
+  |--------------------|----------------------------------------------------------------------------------------------|
+  | users              | id, telegram_id, username, full_name, elo_score, league, strike_count, is_banned, created_at |
+  | game_profiles      | id, user_id (FK), game_type, game_id, nickname                                               |
+  | subscriptions      | id, channel_id, channel_username, is_active                                                  |
+  | events             | id, title, game_type, format, max_participants, prize, start_at, status, created_by          |
+  | event_participants | id, event_id (FK), user_id (FK), registered_at, seed_number                                  |
+  | matches            | id, event_id (FK), round_number, player1_id (FK), player2_id (FK), winner_id, status, score  |
+  | match_screenshots  | id, match_id (FK), user_id (FK), file_id, submitted_at                                       |
+  | disputes           | id, match_id (FK), reporter_id, reason, status, resolved_by, resolved_at                     |
+  | elo_history        | id, user_id (FK), old_score, new_score, delta, match_id (FK), created_at                     |
+  | notifications      | id, user_id (FK), type, message, is_sent, scheduled_at                                       |
+  | bans               | id, user_id (FK), reason, ban_type, expires_at, banned_by                                    |
+
+
+======================================================================
+7. FUNKSIONAL BO'LMAGAN TALABLAR
+======================================================================
+
+  7.1 Ishlash ko'rsatkichlari
+  ---------------------------
+  • Bot javob vaqti: 95-persentil < 500ms
+  • Bir vaqtda 500+ foydalanuvchini qo'llab-quvvatlash
+  • Uptime: 99.5% va yuqori
+  • Bracket hisoblash: 64 ishtirokchi uchun < 2 soniya
+
+  7.2 Xavfsizlik
+  --------------
+  • Admin buyruqlari — faqat tasdiqlangan admin ID lar uchun
+  • Rate limiting — flood attack dan himoya
+  • Webhook URL — maxfiy token bilan himoyalangan
+  • Barcha foydalanuvchi ma'lumotlari shifrlangan saqlanadi
+  • Screenshot fayllari Telegram serverida saqlanadi (file_id bilan)
+
+  7.3 Kengayuvchanlik
+  -------------------
+  • Yangi o'yin turlari qo'shish — faqat config o'zgarishi
+  • Yangi turnir formati — alohida strategiya klassi
+  • Kelajakda web-admin panel uchun REST API tayyor
+  • To'lov integratsiyasi (Click/Payme) uchun joy qoldirilgan
+
+======================================================================
+8. RIVOJLANISH REJASI (ROADMAP)
+======================================================================
+
+  | Sprint               | Muddat    | Maqsad / Natija                                                                                                     |
+  |----------------------|-----------|---------------------------------------------------------------------------------------------------------------------|
+  | Sprint 1 — MVP       | 1–2 hafta | Majburiy obuna, ro'yxatdan o'tish, profil, event yaratish, Single Elimination bracket, natija kiritish, leaderboard |
+  | Sprint 2 — Asosiy    | 1–2 hafta | Screenshot anti-cheat, dispute tizimi, ELO reyting, eslatma scheduler, Round Robin format, bracket rasm generatsiya |
+  | Sprint 3 — Kengaytma | 1–2 hafta | Liga tizimi (Bronze–Pro), Group Stage format, haftalik top-10 avtomatik e'lon, ban/strike tizimi, broadcast         |
+  | Sprint 4 — Bonus     | 1 hafta   | Swiss System, monitoring (Grafana), CI/CD, web-admin panel prototip                                                 |
+
+
+  | MVP (Sprint 1) tayyor bo'lgach, real turnir o'tkazish mumkin. Keyingi sprintlar ishlaydigan tizim ustiga quriladi. |
+  |--------------------------------------------------------------------------------------------------------------------|
+
+
+======================================================================
+9. QABUL MEZONLARI
+======================================================================
+Quyidagi shartlar bajarilganda loyiha muvaffaqiyatli yakunlangan hisoblanadi:
+
+  9.1 Majburiy mezonlar
+  ---------------------
+  • Majburiy obuna tizimi to'g'ri ishlaydi — obunasize foydalanuvchilar bloklanadi
+  • Event yaratish va kanalga e'lon yuborish ishlaydi
+  • Ro'yxatdan o'tish, slot to'lishi va yopilishi ishlaydi
+  • Random bracket tuziladi va juftliklar xabar orqali bildiriladi
+  • Natija kiritish (screenshot bilan) ishlaydi
+  • E'tiroz tizimi va admin hal qilishi ishlaydi
+  • Keyingi raundlar avtomatik tuziladi
+  • Yakuniy o'rinlar aniqlanib, kanalga e'lon qilinadi
+  • ELO ball yangilanadi
+  • Admin panel barcha funksiyalari ishlaydi
+  • Eslatmalar vaqtida yuboriladi
+
+  9.2 Qo'shimcha mezonlar
+  -----------------------
+  • Barcha xatolar log da saqlanadi
+  • Admin bot ishlash holatini ko'ra oladi
+  • Docker bilan bir buyruqda deploy qilinadi
+  • README.md to'liq yozilgan
+
+======================================================================
+10. QO'LLAB-QUVVATLANILADIGAN O'YIN TURLARI
+======================================================================
+
+  | O'yin                 | Profil maydoni               | Match turi             | Natija ko'rinishi           |
+  |-----------------------|------------------------------|------------------------|-----------------------------|
+  | PUBG Mobile           | PUBG ID (raqam)              | Chicken Dinner / Kills | Kills soni yoki final o'rin |
+  | Mobile Legends (MLBB) | MLBB ID + Server             | 1v1 yoki 5v5           | Skor (o'ldirish/o'lim)      |
+  | eFootball             | Konami ID                    | 1v1                    | Gol soni                    |
+  | Free Fire             | FF ID (raqam)                | Battle Royale / Match  | Kills yoki o'rin            |
+  | Clash Royale          | Clash tag                    | 1v1                    | Crown soni                  |
+  | Boshqa                | Maxsus ID (admin belgilaydi) | Maxsus                 | Admin kiritadi              |
+
+Yangi o'yin turi qo'shish uchun faqat admin panelda sozlama o'zgaradi — kod yozish talab qilinmaydi.

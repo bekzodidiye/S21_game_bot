@@ -1,0 +1,38 @@
+===========================================
+TELEGRAM BOT TOKEN OLISH - QADAMMA-QADAM
+===========================================
+
+1. Telegram dasturini oching (telefon yoki kompyuter)
+
+2. Qidiruv qismida yozing: @BotFather
+
+3. @BotFather ga shu buyruqni yuboring:
+   /newbot
+
+4. BotFather so'raydi: "Alright, a new bot. How are we going to call it?"
+   Javob bering (masalan):
+   Gaming Club Tournament Bot
+
+5. Keyin username so'raydi. Username "_bot" bilan tugashi kerak.
+   Masalan:
+   gaming_club_uz_bot
+   
+   Yoki:
+   gaming_tournament_bot
+
+6. Agar username band bo'lsa, boshqasini sinab ko'ring:
+   gaming_club_2024_bot
+   bekzod_gaming_bot
+
+7. Muvaffaqiyatli bo'lsa, token keladi. Masalan:
+   7891234560:AAHxzEaBcd123456789-Xyz_AbCdEfGhIjK
+
+8. TOKEN NI NUSXALAB OLING! (Ctrl+C)
+
+9. Telegram ID ni olish uchun:
+   - @userinfobot ga /start yuboring
+   - Sizning ID ni ko'rsatadi (masalan: 123456789)
+
+10. Terminal ga qayting va davom eting!
+
+===========================================
