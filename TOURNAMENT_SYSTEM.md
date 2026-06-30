@@ -292,6 +292,31 @@ Bot endi **professional turnir tizimiga** ega:
 
 **Bot Professional va Tayyor!** 🚀🎮✨
 
-Version: **2.0.0 - Professional Tournament**
-Status: **Production Ready**
-Updated: **2026-06-29 17:03**
+Version: **2.1.0 - Professional Tournament + Next Round Notifications**
+Status: **Production Ready** ✅
+Updated: **2026-06-30 15:35**
+
+---
+
+## 🆕 YANGI (v2.1.0):
+
+✅ **Keyingi Raund Xabarlari:**
+- Har bir raund boshida BARCHA ishtirokchilarga xabar
+- Yangi raqib ma'lumotlari (ism, username, ELO)
+- To'g'ri match ID bilan `/submit_result_X` link
+
+✅ **Chempion E'lon Qilish:**
+- Final g'olibiga maxsus "🏆🏆🏆 CHEMPION!" xabari
+- Sovrin ko'rsatish (agar mavjud bo'lsa)
+- Turnir avtomatik "completed" holatiga o'tadi
+
+✅ **Match ID Fix:**
+- Bracket yaratilganda to'g'ri match ID ishlatiladi
+- Har bir xabarda to'g'ri submit link
+
+✅ **Code Fixes:**
+- InlineKeyboardButton import qo'shildi
+- Barcha xatoliklar tuzatildi
+- Kod to'liq ishlaydi
+
+---
